@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Breathing Forever</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --highlighter-blue: #00e5ff;
+      --highlighter-blue-deep: #00b8ff;
+      --royal-purple-dark: #3b0764;
+      --royal-purple-mid: #581c87;
+      --royal-purple-light: #7e22ce;
+      --gold-light: #fde047;
+      --gold-mid: #f59e0b;
+      --gold-dark: #b45309;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      /* Smooth sky blue to ice blue gradient */
+      background: linear-gradient(180deg, #0ea5e9 0%, #38bdf8 28%, #7dd3fc 58%, #bae6fd 82%, #e0f2fe 100%);
+      color: #ffffff;
+      user-select: none;
+    }
+
+    /* Drifting semi-transparent cartoon clouds */
+    .cloud-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .cloud {
+      position: absolute;
+      opacity: 0.42;
+      animation: driftRight linear infinite;
+      will-change: transform;
+    }
+
+    .cloud.foreground {
+      opacity: 0.55;
+      z-index: 18;
+    }
+
+    @keyframes driftRight {
+      0% { transform: translateX(-280px); }
+      100% { transform: translateX(calc(100vw + 280px)); }
+    }
+
+    /* Vivid highlighter blue text for "Breath Hold" with crisp dark outline/shadow */
+    .highlighter-title {
+      color: var(--highlighter-blue);
+      text-shadow:
+        -1.5px -1.5px 0 rgba(3, 55, 92, 0.85),
+         1.5px -1.5px 0 rgba(3, 55, 92, 0.85),
+        -1.5px  1.5px 0 rgba(3, 55, 92, 0.85),
+         1.5px  1.5px 0 rgba(3, 55, 92, 0.85),
+         0 0 14px rgba(0, 229, 255, 0.9),
+         0 3px 10px rgba(0, 40, 80, 0.45);
+      letter-spacing: 0.02em;
+    }
+
+    /* White app title shadow for crispness on sky blue */
+    .app-title-shadow {
+      text-shadow: 0 2px 10px rgba(2, 62, 115, 0.45);
+    }
+
+    /* Progress bar track and highlighter blue fill */
+    .progress-track {
+      position: relative;
+      height: 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      box-shadow: inset 0 2px 5px rgba(2, 62, 115, 0.25), 0 2px 8px rgba(2, 62, 115, 0.18);
+    }
+
+    .progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #00c4ff 0%, #00e5ff 55%, #38f9ff 100%);
+      box-shadow:
+        0 0 12px rgba(0, 229, 255, 0.95),
+        0 0 4px rgba(255, 255, 255, 0.85);
+      transition: none;
+    }
+
+    .progress-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 24px;
+      height: 24px;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #e0ffff 0%, #00e5ff 55%, #0099cc 100%);
+      border: 2.5px solid #ffffff;
+      box-shadow:
+        0 0 0 3px rgba(0, 229, 255, 0.35),
+        0 0 16px rgba(0, 229, 255, 1),
+        0 2px 6px rgba(2, 48, 92, 0.45);
+      z-index: 6;
+    }
+
+    /* Notch dots along the track */
+    .notch-dot {
+      position: absolute;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid rgba(3, 105, 161, 0.45);
+      z-index: 4;
+      transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .notch-dot.reached {
+      background: #ffffff;
+      border-color: #00b8ff;
+      transform: translate(-50%, -50%) scale(1.22);
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.95);
+    }
+
+    /* Scale label & lung card highlight when reached */
+    .scale-item {
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+
+    .scale-item.active {
+      transform: translateY(-2px) scale(1.06);
+      filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.75));
+    }
+
+    /* Royal Purple & Gold Start Button */
+    .btn-royal-start {
+      background: linear-gradient(180deg, #7e22ce 0%, #581c87 52%, #3b0764 100%);
+      border: 3px solid #f5c542;
+      color: #fde68a;
+      box-shadow:
+        0 6px 20px rgba(59, 7, 100, 0.48),
+        0 2px 0 #b45309,
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-royal-start:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+      box-shadow:
+        0 10px 26px rgba(59, 7, 100, 0.55),
+        0 2px 0 #b45309,
+        0 0 18px rgba(250, 204, 21, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-royal-start:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Restart button */
+    .btn-restart {
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 2px 10px rgba(2, 62, 115, 0.22);
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn-restart:hover {
+      background: rgba(255, 255, 255, 0.36);
+      transform: scale(1.04);
+    }
+
+    .btn-restart:active {
+      transform: scale(0.95);
+    }
+
+    /* Gentle heart beat */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.07); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.05); }
+      70% { transform: scale(1); }
+    }
+
+    #heart-pulse-group {
+      transform-origin: 200px 205px;
+      animation: heartbeat 1.45s ease-in-out infinite;
+    }
+
+    /* Smooth cue pop */
+    @keyframes cuePop {
+      0% { opacity: 0; transform: scale(0.75); }
+      20% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .cue-animate {
+      animation: cuePop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Celebration modal pop */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.72) translateY(20px); }
+      70% { opacity: 1; transform: scale(1.04) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-pop {
+      animation: modalPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Fireworks canvas overlay */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Ensure compact fit on shorter screens */
+    @media (max-height: 680px) {
+      .chest-container {
+        max-height: 36vh !important;
+      }
+      .lung-svg {
+        width: 34px !important;
+        height: 34px !important;
+      }
+    }
+  </style>
+</head>
+<body class="relative flex flex-col justify-between items-center h-screen w-screen overflow-hidden">
+
+  <!-- Background Semi-Transparent Cartoon Clouds -->
+  <div class="cloud-layer" aria-hidden="true">
+    <svg class="cloud" style="top: 8%; width: 170px; animation-duration: 38s; animation-delay: -5s;" viewBox="0 0 200 100" fill="none">
+      <path d="M40 80h115c20 0 33-12 33-28 0-15-11-26-26-28-4-16-19-28-37-28-14 0-26 7-33 18-4-2-9-3-14-3-17 0-31 13-32 30-15 2-26 12-26 24 0 11 9 15 20 15z" fill="#ffffff"/>
+    </svg>
+    <svg class="cloud" style="top: 22%; width: 130px; animation-duration: 46s; animation-delay: -22s;" viewBox="0 0 200 100" fill="none">
+      <path d="M40 80h115c20 0 33-12 33-28 0-15-11-26-26-28-4-16-19-28-37-28-14 0-26 7-33 18-4-2-9-3-14-3-17 0-31 13-32 30-15 2-26 12-26 24 0 11 9 15 20 15z" fill="#ffffff"/>
+    </svg>
+    <svg class="cloud" style="top: 64%; width: 210px; animation-duration: 52s; animation-delay: -11s;" viewBox="0 0 200 100" fill="none">
+      <path d="M40 80h115c20 0 33-12 33-28 0-15-11-26-26-28-4-16-19-28-37-28-14 0-26 7-33 18-4-2-9-3-14-3-17 0-31 13-32 30-15 2-26 12-26 24 0 11 9 15 20 15z" fill="#ffffff"/>
+    </svg>
+    <svg class="cloud" style="top: 78%; width: 165px; animation-duration: 34s; animation-delay: -27s;" viewBox="0 0 200 100" fill="none">
+      <path d="M40 80h115c20 0 33-12 33-28 0-15-11-26-26-28-4-16-19-28-37-28-14 0-26 7-33 18-4-2-9-3-14-3-17 0-31 13-32 30-15 2-26 12-26 24 0 11 9 15 20 15z" fill="#ffffff"/>
+    </svg>
+  </div>
+
+  <!-- Fireworks Canvas (Celebration) -->
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main App Container -->
+  <div class="relative z-10 flex flex-col justify-between items-center w-full max-w-2xl h-full px-3 sm:px-6 pt-3 pb-5 sm:pt-4 sm:pb-6">
+
+    <!-- 1. TOP HEADER -->
+    <header class="relative w-full flex items-center justify-center min-h-[46px] shrink-0">
+      <!-- Top-left Restart Button -->
+      <button
+        id="restart-btn"
+        type="button"
+        title="Restart"
+        aria-label="Restart Breathing Forever"
+        class="btn-restart absolute left-0 top-1/2 -translate-y-1/2 flex items-center gap-1.5 px-3 py-2 rounded-full text-white font-semibold text-xs sm:text-sm cursor-pointer"
+      >
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span class="hidden sm:inline">Restart</span>
+      </button>
+
+      <!-- Top-center App Title with Infinity SVG on either side -->
+      <div class="flex items-center justify-center gap-2 sm:gap-3">
+        <!-- Left Infinity SVG -->
+        <svg class="w-6 h-4 sm:w-8 sm:h-5 text-white drop-shadow" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 18c-3.5 0-6-2.7-6-6s2.5-6 6-6c5 0 7.5 6 10 6s5-6 10-6c3.5 0 6 2.7 6 6s-2.5 6-6 6c-5 0-7.5-6-10-6s-5 6-10 6z" />
+        </svg>
+        <h1 class="app-title-shadow text-white font-extrabold text-xl sm:text-2xl md:text-3xl tracking-tight whitespace-nowrap">
+          Breathing Forever
+        </h1>
+        <!-- Right Infinity SVG -->
+        <svg class="w-6 h-4 sm:w-8 sm:h-5 text-white drop-shadow" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 18c-3.5 0-6-2.7-6-6s2.5-6 6-6c5 0 7.5 6 10 6s5-6 10-6c3.5 0 6 2.7 6 6s-2.5 6-6 6c-5 0-7.5-6-10-6s-5 6-10 6z" />
+        </svg>
+      </div>
+    </header>
+
+    <!-- 2. TOP BREATH HOLD SCALE SECTION -->
+    <section class="w-full shrink-0 mt-1 sm:mt-2 px-1" aria-label="Breath Hold Progress Scale">
+      <!-- Centered "Breath Hold" in vivid highlighter blue -->
+      <div class="text-center mb-2">
+        <h2 class="highlighter-title text-2xl sm:text-3xl md:text-4xl font-black leading-none">
+          Breath Hold
+        </h2>
+      </div>
+
+      <!-- Bar Row: Point A Dollar Bill + Progress Bar + Point B Money Mountain -->
+      <div class="flex items-center gap-2 sm:gap-3 w-full">
+        <!-- Point A: Single Dollar Bill SVG (no text label) -->
+        <div class="shrink-0 w-9 h-7 sm:w-11 sm:h-8 flex items-center justify-center" title="Start" aria-label="Start">
+          <svg viewBox="0 0 48 30" class="w-full h-full drop-shadow-md" fill="none">
+            <rect x="2" y="4" width="44" height="22" rx="3.5" fill="#16a34a" stroke="#dcfce7" stroke-width="2" />
+            <rect x="6" y="8" width="36" height="14" rx="1.8" fill="#22c55e" stroke="#15803d" stroke-width="1" />
+            <circle cx="24" cy="15" r="5.5" fill="#dcfce7" opacity="0.92" />
+            <text x="24" y="18.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="10" fill="#15803d">$</text>
+            <circle cx="10" cy="15" r="1.4" fill="#dcfce7" />
+            <circle cx="38" cy="15" r="1.4" fill="#dcfce7" />
+          </svg>
+        </div>
+
+        <!-- Progress Track -->
+        <div class="relative flex-1 py-2">
+          <div class="progress-track w-full">
+            <div id="progress-fill" class="progress-fill"></div>
+            <!-- 5 Equally Spaced Notches (at 20%, 40%, 60%, 80%, 100%) -->
+            <div id="notch-0" class="notch-dot" style="left: 20%;"></div>
+            <div id="notch-1" class="notch-dot" style="left: 40%;"></div>
+            <div id="notch-2" class="notch-dot" style="left: 60%;"></div>
+            <div id="notch-3" class="notch-dot" style="left: 80%;"></div>
+            <div id="notch-4" class="notch-dot" style="left: 100%;"></div>
+            <!-- Moving Glowing Thumb -->
+            <div id="progress-thumb" class="progress-thumb"></div>
+          </div>
+        </div>
+
+        <!-- Point B: Tall Mountain of Green Money Wads SVG (well-proportioned, no text label) -->
+        <div class="shrink-0 w-10 h-9 sm:w-12 sm:h-10 flex items-end justify-center" title="Goal" aria-label="Goal">
+          <svg viewBox="0 0 56 46" class="w-full h-full drop-shadow-md" fill="none">
+            <!-- Bottom row of money wads -->
+            <g>
+              <rect x="2" y="34" width="18" height="9" rx="1.5" fill="#15803d" stroke="#bbf7d0" stroke-width="1" />
+              <rect x="7" y="34" width="8" height="9" fill="#fef08a" opacity="0.85" />
+              <rect x="19" y="34" width="18" height="9" rx="1.5" fill="#16a34a" stroke="#bbf7d0" stroke-width="1" />
+              <rect x="24" y="34" width="8" height="9" fill="#fef08a" opacity="0.85" />
+              <rect x="36" y="34" width="18" height="9" rx="1.5" fill="#15803d" stroke="#bbf7d0" stroke-width="1" />
+              <rect x="41" y="34" width="8" height="9" fill="#fef08a" opacity="0.85" />
+            </g>
+            <!-- Second row -->
+            <g>
+              <rect x="8" y="25" width="18" height="9" rx="1.5" fill="#16a34a" stroke="#dcfce7" stroke-width="1" />
+              <rect x="13" y="25" width="8" height="9" fill="#fef08a" opacity="0.88" />
+              <rect x="25" y="25" width="18" height="9" rx="1.5" fill="#22c55e" stroke="#dcfce7" stroke-width="1" />
+              <rect x="30" y="25" width="8" height="9" fill="#fef08a" opacity="0.88" />
+            </g>
+            <!-- Third row -->
+            <g>
+              <rect x="14" y="16" width="18" height="9" rx="1.5" fill="#15803d" stroke="#dcfce7" stroke-width="1" />
+              <rect x="19" y="16" width="8" height="9" fill="#fef08a" opacity="0.9" />
+              <rect x="26" y="16" width="16" height="9" rx="1.5" fill="#16a34a" stroke="#dcfce7" stroke-width="1" />
+              <rect x="30" y="16" width="7" height="9" fill="#fef08a" opacity="0.9" />
+            </g>
+            <!-- Top peak wad -->
+            <g>
+              <rect x="19" y="7" width="18" height="9" rx="1.5" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />
+              <rect x="24" y="7" width="8" height="9" fill="#fde047" />
+              <!-- Subtle shine sparkle -->
+              <path d="M44 6l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z" fill="#fef08a" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 5 Scale Labels + Mini Healthy Regular Lung Icons -->
+      <div class="grid grid-cols-5 gap-1 sm:gap-2 mt-1.5 px-6 sm:px-9 text-center items-start">
+        <!-- 1. Elementary (dark silver regular lung) -->
+        <div id="scale-item-0" class="scale-item flex flex-col items-center">
+          <span class="text-[10px] sm:text-xs font-extrabold text-white drop-shadow leading-tight mb-1">Elementary</span>
+          <svg class="lung-svg w-9 h-9 sm:w-11 sm:h-11 drop-shadow" viewBox="0 0 64 56" fill="none">
+            <!-- Trachea -->
+            <path d="M30 5h4v18c0 3 4 5 7 7l-2 3c-3-2-6-4-7-7-1 3-4 5-7 7l-2-3c3-2 7-4 7-7V5z" fill="#4b5563" stroke="#1f2937" stroke-width="1.2"/>
+            <!-- Left Lung (healthy regular shape, dark silver) -->
+            <path d="M27 17c-6-2-15 3-18 14-2 8-1 17 5 19 6 2 13-2 14-9 1-6 1-18-1-24z" fill="#6b7280" stroke="#374151" stroke-width="1.6"/>
+            <path d="M14 27c3 1 6 3 8 6M13 36c4 0 7 1 9 3" stroke="#9ca3af" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+            <!-- Right Lung -->
+            <path d="M37 17c6-2 15 3 18 14 2 8 1 17-5 19-6 2-13-2-14-9-1-6-1-18 1-24z" fill="#6b7280" stroke="#374151" stroke-width="1.6"/>
+            <path d="M50 27c-3 1-6 3-8 6M51 36c-4 0-7 1-9 3" stroke="#9ca3af" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+          </svg>
+        </div>
+
+        <!-- 2. Beginner (light silver regular lung) -->
+        <div id="scale-item-1" class="scale-item flex flex-col items-center">
+          <span class="text-[10px] sm:text-xs font-extrabold text-white drop-shadow leading-tight mb-1">Beginner</span>
+          <svg class="lung-svg w-9 h-9 sm:w-11 sm:h-11 drop-shadow" viewBox="0 0 64 56" fill="none">
+            <path d="M30 5h4v18c0 3 4 5 7 7l-2 3c-3-2-6-4-7-7-1 3-4 5-7 7l-2-3c3-2 7-4 7-7V5z" fill="#9ca3af" stroke="#4b5563" stroke-width="1.2"/>
+            <path d="M27 17c-6-2-15 3-18 14-2 8-1 17 5 19 6 2 13-2 14-9 1-6 1-18-1-24z" fill="#d1d5db" stroke="#6b7280" stroke-width="1.6"/>
+            <path d="M14 27c3 1 6 3 8 6M13 36c4 0 7 1 9 3" stroke="#f3f4f6" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+            <path d="M37 17c6-2 15 3 18 14 2 8 1 17-5 19-6 2-13-2-14-9-1-6-1-18 1-24z" fill="#d1d5db" stroke="#6b7280" stroke-width="1.6"/>
+            <path d="M50 27c-3 1-6 3-8 6M51 36c-4 0-7 1-9 3" stroke="#f3f4f6" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+          </svg>
+        </div>
+
+        <!-- 3. Normal (faint light pink regular lung) -->
+        <div id="scale-item-2" class="scale-item flex flex-col items-center">
+          <span class="text-[10px] sm:text-xs font-extrabold text-white drop-shadow leading-tight mb-1">Normal</span>
+          <svg class="lung-svg w-9 h-9 sm:w-11 sm:h-11 drop-shadow" viewBox="0 0 64 56" fill="none">
+            <path d="M30 5h4v18c0 3 4 5 7 7l-2 3c-3-2-6-4-7-7-1 3-4 5-7 7l-2-3c3-2 7-4 7-7V5z" fill="#e5c5cf" stroke="#b07d8e" stroke-width="1.2"/>
+            <path d="M27 17c-6-2-15 3-18 14-2 8-1 17 5 19 6 2 13-2 14-9 1-6 1-18-1-24z" fill="#f9d8e2" stroke="#c990a2" stroke-width="1.6"/>
+            <path d="M14 27c3 1 6 3 8 6M13 36c4 0 7 1 9 3" stroke="#fff1f5" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
+            <path d="M37 17c6-2 15 3 18 14 2 8 1 17-5 19-6 2-13-2-14-9-1-6-1-18 1-24z" fill="#f9d8e2" stroke="#c990a2" stroke-width="1.6"/>
+            <path d="M50 27c-3 1-6 3-8 6M51 36c-4 0-7 1-9 3" stroke="#fff1f5" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
+          </svg>
+        </div>
+
+        <!-- 4. Healthy (light Jigglypuff pink regular lung) -->
+        <div id="scale-item-3" class="scale-item flex flex-col items-center">
+          <span class="text-[10px] sm:text-xs font-extrabold text-white drop-shadow leading-tight mb-1">Healthy</span>
+          <svg class="lung-svg w-9 h-9 sm:w-11 sm:h-11 drop-shadow" viewBox="0 0 64 56" fill="none">
+            <path d="M30 5h4v18c0 3 4 5 7 7l-2 3c-3-2-6-4-7-7-1 3-4 5-7 7l-2-3c3-2 7-4 7-7V5z" fill="#f9a8d4" stroke="#be185d" stroke-width="1.2"/>
+            <path d="M27 17c-6-2-15 3-18 14-2 8-1 17 5 19 6 2 13-2 14-9 1-6 1-18-1-24z" fill="#fbb6d8" stroke="#db2777" stroke-width="1.6"/>
+            <path d="M14 27c3 1 6 3 8 6M13 36c4 0 7 1 9 3" stroke="#fce7f3" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+            <path d="M37 17c6-2 15 3 18 14 2 8 1 17-5 19-6 2-13-2-14-9-1-6-1-18 1-24z" fill="#fbb6d8" stroke="#db2777" stroke-width="1.6"/>
+            <path d="M50 27c-3 1-6 3-8 6M51 36c-4 0-7 1-9 3" stroke="#fce7f3" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+          </svg>
+        </div>
+
+        <!-- 5. Pro Athlete (light cardinal red regular lung flanked by 2 gold SVG trophies) -->
+        <div id="scale-item-4" class="scale-item flex flex-col items-center">
+          <div class="flex items-center justify-center gap-0.5 mb-1">
+            <!-- Left Gold Trophy -->
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 drop-shadow" viewBox="0 0 24 24" fill="none">
+              <path d="M6 4h12v5a6 6 0 0 1-12 0V4z" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+              <path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3" stroke="#eab308" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M12 15v4M8 19h8" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="text-[9.5px] sm:text-xs font-extrabold text-yellow-200 drop-shadow leading-tight whitespace-nowrap">Pro Athlete</span>
+            <!-- Right Gold Trophy -->
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 drop-shadow" viewBox="0 0 24 24" fill="none">
+              <path d="M6 4h12v5a6 6 0 0 1-12 0V4z" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+              <path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3" stroke="#eab308" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M12 15v4M8 19h8" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <svg class="lung-svg w-9 h-9 sm:w-11 sm:h-11 drop-shadow" viewBox="0 0 64 56" fill="none">
+            <path d="M30 5h4v18c0 3 4 5 7 7l-2 3c-3-2-6-4-7-7-1 3-4 5-7 7l-2-3c3-2 7-4 7-7V5z" fill="#f87171" stroke="#991b1b" stroke-width="1.2"/>
+            <path d="M27 17c-6-2-15 3-18 14-2 8-1 17 5 19 6 2 13-2 14-9 1-6 1-18-1-24z" fill="#ef5350" stroke="#b91c1c" stroke-width="1.6"/>
+            <path d="M14 27c3 1 6 3 8 6M13 36c4 0 7 1 9 3" stroke="#fecaca" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
+            <path d="M37 17c6-2 15 3 18 14 2 8 1 17-5 19-6 2-13-2-14-9-1-6-1-18 1-24z" fill="#ef5350" stroke="#b91c1c" stroke-width="1.6"/>
+            <path d="M50 27c-3 1-6 3-8 6M51 36c-4 0-7 1-9 3" stroke="#fecaca" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CENTERPIECE: CARTOON CHEST DIAGRAM WITH OAK TREE LUNGS & SMILING HEART -->
+    <main class="relative flex-1 w-full flex flex-col items-center justify-center min-h-0 my-1">
+      <!-- Cue / Countdown Overlay Banner (only visible during countdown / cues) -->
+      <div id="status-banner" class="absolute top-1 z-20 min-h-[44px] flex items-center justify-center pointer-events-none">
+        <span id="status-text" class="hidden px-5 py-1.5 rounded-full bg-white/30 backdrop-blur-md border border-white/60 text-white font-black text-xl sm:text-3xl tracking-wide drop-shadow-md"></span>
+      </div>
+
+      <!-- Cartoon Chest SVG -->
+      <div class="chest-container relative w-full max-w-[400px] max-h-[46vh] aspect-[4/3.6] flex items-center justify-center">
+        <svg id="chest-svg" viewBox="-110 -30 620 400" class="w-full h-full drop-shadow-xl" fill="none">
+          <defs>
+            <linearGradient id="chestBg" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fff7ed" stop-opacity="0.94" />
+              <stop offset="100%" stop-color="#ffedd5" stop-opacity="0.88" />
+            </linearGradient>
+            <linearGradient id="heartGrad" x1="20%" y1="10%" x2="80%" y2="95%">
+              <stop offset="0%" stop-color="#ff7aa2" />
+              <stop offset="50%" stop-color="#f43f5e" />
+              <stop offset="100%" stop-color="#be123c" />
+            </linearGradient>
+            <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#5d4037" />
+              <stop offset="45%" stop-color="#8d6e63" />
+              <stop offset="100%" stop-color="#4e342e" />
+            </linearGradient>
+          </defs>
+
+          <!-- Outer Friendly Cartoon Chest Silhouette / Shoulders (Slimmer Athletic Build, Tapered Waist) -->
+          <path d="M126 48c0-18 16-28 40-30h68c24 2 40 12 40 30 22 10 42 24 46 58 6 44-4 128-20 172-12 34-36 48-100 48s-88-14-100-48C84 234 74 150 80 106c4-34 24-48 46-58z" fill="url(#chestBg)" stroke="#f59e0b" stroke-width="5" opacity="0.96"/>
+
+          <!-- Right Flexing Cartoon Arm (Attached Cleanly to Slimmer Right Shoulder) -->
+          <g id="flexing-arm-right">
+            <path d="M306 82
+                     C326 76, 348 60, 370 62
+                     C386 64, 396 78, 400 92
+                     L408 42
+                     C410 30, 436 32, 434 46
+                     L426 118
+                     C424 134, 412 142, 394 142
+                     L320 142
+                     C310 142, 304 134, 304 124
+                     Z"
+                  fill="url(#chestBg)" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+            <!-- Bold Bicep Peak Curve Highlight -->
+            <path d="M342 96 C356 74, 380 74, 390 96" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.88"/>
+            <!-- Subtle Elbow / Forearm Crease -->
+            <path d="M400 118 C398 106, 406 96, 416 96" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.72"/>
+            <!-- Clenched Fist facing inward toward the chest -->
+            <rect x="386" y="14" width="44" height="34" rx="14" fill="url(#chestBg)" stroke="#f59e0b" stroke-width="5" />
+            <!-- Thumb & Knuckle Details -->
+            <path d="M386 30 C394 28, 400 32, 398 40" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M404 22 v8 M414 22 v8 M423 23 v7" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+          </g>
+
+          <!-- Left Flexing Cartoon Arm (Exact Horizontal Mirror of Right Arm) -->
+          <g id="flexing-arm-left" transform="translate(400, 0) scale(-1, 1)">
+            <path d="M306 82
+                     C326 76, 348 60, 370 62
+                     C386 64, 396 78, 400 92
+                     L408 42
+                     C410 30, 436 32, 434 46
+                     L426 118
+                     C424 134, 412 142, 394 142
+                     L320 142
+                     C310 142, 304 134, 304 124
+                     Z"
+                  fill="url(#chestBg)" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M342 96 C356 74, 380 74, 390 96" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.88"/>
+            <path d="M400 118 C398 106, 406 96, 416 96" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.72"/>
+            <rect x="386" y="14" width="44" height="34" rx="14" fill="url(#chestBg)" stroke="#f59e0b" stroke-width="5" />
+            <path d="M386 30 C394 28, 400 32, 398 40" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M404 22 v8 M414 22 v8 M423 23 v7" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+          </g>
+
+          <!-- Subtle Inner Ribcage Arches (Neatly framed inside slimmer torso) -->
+          <g stroke="#fed7aa" stroke-width="6.5" stroke-linecap="round" opacity="0.85">
+            <path d="M100 128c20-14 52-18 82-10" />
+            <path d="M300 128c-20-14-52-18-82-10" />
+            <path d="M98 176c22-12 54-14 84-8" />
+            <path d="M302 176c-22-12-54-14-84-8" />
+            <path d="M104 224c22-10 50-12 78-6" />
+            <path d="M296 224c-22-10-50-12-78-6" />
+            <path d="M114 270c20-8 44-10 68-4" />
+            <path d="M286 270c-20-8-44-10-68-4" />
+          </g>
+
+          <!-- LEFT OAK TREE LUNG (scales smoothly with progress) -->
+          <g id="left-tree-group" style="transform-origin: 128px 265px;">
+            <!-- Trunk & Branches -->
+            <path d="M122 268c-2-36 0-76 6-106 2-10 4-20 10-32l6 4c-4 10-6 20-6 30 0 28 2 68 0 104h-16z" fill="url(#trunkGrad)" />
+            <path d="M130 200c-12-14-24-22-36-26l-2 6c10 4 20 12 32 26l6-6z" fill="#6d4c41" />
+            <path d="M132 185c10-12 20-18 30-22l2 6c-8 4-16 10-26 22l-6-6z" fill="#6d4c41" />
+            <!-- Core Leaf Canopy (always visible) -->
+            <circle cx="126" cy="146" r="32" fill="#22c55e" />
+            <circle cx="98" cy="164" r="22" fill="#16a34a" />
+            <circle cx="150" cy="162" r="20" fill="#4ade80" />
+            <circle cx="124" cy="122" r="22" fill="#4ade80" />
+            <!-- Extra Growing Leaf Clusters (fade & pop in as timer progresses) -->
+            <g id="left-leaves-extra">
+              <circle class="leaf-c" data-thresh="0.08" cx="84" cy="146" r="18" fill="#22c55e" />
+              <circle class="leaf-c" data-thresh="0.18" cx="106" cy="108" r="19" fill="#15803d" />
+              <circle class="leaf-c" data-thresh="0.28" cx="144" cy="108" r="19" fill="#22c55e" />
+              <circle class="leaf-c" data-thresh="0.38" cx="80" cy="182" r="17" fill="#4ade80" />
+              <circle class="leaf-c" data-thresh="0.48" cx="156" cy="134" r="18" fill="#16a34a" />
+              <circle class="leaf-c" data-thresh="0.58" cx="126" cy="92" r="20" fill="#86efac" />
+              <circle class="leaf-c" data-thresh="0.68" cx="90" cy="120" r="16" fill="#4ade80" />
+              <circle class="leaf-c" data-thresh="0.78" cx="160" cy="180" r="16" fill="#15803d" />
+              <circle class="leaf-c" data-thresh="0.88" cx="104" cy="196" r="15" fill="#86efac" />
+              <circle class="leaf-c" data-thresh="0.95" cx="142" cy="86" r="14" fill="#4ade80" />
+            </g>
+          </g>
+
+          <!-- RIGHT OAK TREE LUNG (symmetrically mirrored, scales smoothly with progress) -->
+          <g id="right-tree-group" style="transform-origin: 272px 265px;">
+            <g transform="translate(400, 0) scale(-1, 1)">
+              <!-- Trunk & Branches -->
+              <path d="M122 268c-2-36 0-76 6-106 2-10 4-20 10-32l6 4c-4 10-6 20-6 30 0 28 2 68 0 104h-16z" fill="url(#trunkGrad)" />
+              <path d="M130 200c-12-14-24-22-36-26l-2 6c10 4 20 12 32 26l6-6z" fill="#6d4c41" />
+              <path d="M132 185c10-12 20-18 30-22l2 6c-8 4-16 10-26 22l-6-6z" fill="#6d4c41" />
+              <!-- Core Leaf Canopy (always visible) -->
+              <circle cx="126" cy="146" r="32" fill="#22c55e" />
+              <circle cx="98" cy="164" r="22" fill="#16a34a" />
+              <circle cx="150" cy="162" r="20" fill="#4ade80" />
+              <circle cx="124" cy="122" r="22" fill="#4ade80" />
+              <!-- Extra Growing Leaf Clusters (fade & pop in as timer progresses) -->
+              <g id="right-leaves-extra">
+                <circle class="leaf-c" data-thresh="0.08" cx="84" cy="146" r="18" fill="#22c55e" />
+                <circle class="leaf-c" data-thresh="0.18" cx="106" cy="108" r="19" fill="#15803d" />
+                <circle class="leaf-c" data-thresh="0.28" cx="144" cy="108" r="19" fill="#22c55e" />
+                <circle class="leaf-c" data-thresh="0.38" cx="80" cy="182" r="17" fill="#4ade80" />
+                <circle class="leaf-c" data-thresh="0.48" cx="156" cy="134" r="18" fill="#16a34a" />
+                <circle class="leaf-c" data-thresh="0.58" cx="126" cy="92" r="20" fill="#86efac" />
+                <circle class="leaf-c" data-thresh="0.68" cx="90" cy="120" r="16" fill="#4ade80" />
+                <circle class="leaf-c" data-thresh="0.78" cx="160" cy="180" r="16" fill="#15803d" />
+                <circle class="leaf-c" data-thresh="0.88" cx="104" cy="196" r="15" fill="#86efac" />
+                <circle class="leaf-c" data-thresh="0.95" cx="142" cy="86" r="14" fill="#4ade80" />
+              </g>
+            </g>
+          </g>
+
+          <!-- CENTER FRIENDLY SMILING HEART -->
+          <g id="heart-pulse-group">
+            <!-- Heart Shape -->
+            <path d="M200 264c-8-6-58-40-58-76 0-22 17-37 36-37 12 0 18 7 22 14 4-7 10-14 22-14 19 0 36 15 36 37 0 36-50 70-58 76z" fill="url(#heartGrad)" stroke="#991b1b" stroke-width="3" />
+            <!-- Cute Highlight -->
+            <path d="M160 172c5-8 14-12 22-10" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.5" />
+
+            <!-- Rosy Cheeks (fade in as heart gets happier) -->
+            <ellipse id="cheek-left" cx="174" cy="207" rx="8" ry="4.5" fill="#fda4af" opacity="0.2" />
+            <ellipse id="cheek-right" cx="226" cy="207" rx="8" ry="4.5" fill="#fda4af" opacity="0.2" />
+
+            <!-- Calm Eyes (fade out as progress increases) -->
+            <g id="eyes-calm" opacity="1">
+              <circle cx="183" cy="192" r="5" fill="#1f2937" />
+              <circle cx="181.5" cy="190" r="1.8" fill="#ffffff" />
+              <circle cx="217" cy="192" r="5" fill="#1f2937" />
+              <circle cx="215.5" cy="190" r="1.8" fill="#ffffff" />
+            </g>
+
+            <!-- Happy Smiling Arc Eyes (fade in as progress increases) -->
+            <g id="eyes-happy" opacity="0" stroke="#1f2937" stroke-width="4" stroke-linecap="round" fill="none">
+              <path d="M175 194c3-7 13-7 16 0" />
+              <path d="M209 194c3-7 13-7 16 0" />
+            </g>
+
+            <!-- Dynamic Smile Path (widens & deepens with progress) -->
+            <path id="heart-smile" d="M188 212 Q200 220 212 212" stroke="#1f2937" stroke-width="4" stroke-linecap="round" fill="none" />
+          </g>
+        </svg>
+      </div>
+    </main>
+
+    <!-- 4. BOTTOM CONTROLS -->
+    <footer class="w-full shrink-0 flex flex-col items-center justify-center pb-1">
+      <button
+        id="start-btn"
+        type="button"
+        class="btn-royal-start px-12 sm:px-16 py-3.5 sm:py-4 rounded-full font-black text-xl sm:text-2xl tracking-wide cursor-pointer"
+      >
+        Start
+      </button>
+    </footer>
+  </div>
+
+  <!-- Good Job Champ Popup Modal -->
+  <div id="champ-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/35 backdrop-blur-sm px-4">
+    <div class="modal-pop bg-white/95 border-4 border-yellow-400 rounded-3xl px-8 py-7 text-center shadow-2xl max-w-sm w-full">
+      <div class="text-5xl mb-2" aria-hidden="true">🏆🎉</div>
+      <h3 class="text-3xl sm:text-4xl font-black text-purple-900 tracking-tight">
+        Good Job Champ
+      </h3>
+      <p class="mt-2 text-sm font-semibold text-sky-700">
+        Restarting for your next session...
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // CONSTANTS & STATE
+      // ============================================================
+      const HOLD_DURATION_MS = 55550; // EXACT 55.55 seconds (hidden from user)
+      const NOTCH_POSITIONS = [0.20, 0.40, 0.60, 0.80, 1.00]; // 5 equally spaced notches
+
+      let appState = 'idle'; // 'idle' | 'countdown' | 'cue' | 'holding' | 'celebrating'
+      let timers = [];       // setTimeout / setInterval IDs
+      let rafId = null;      // requestAnimationFrame ID for hold progress
+      let fwRafId = null;    // requestAnimationFrame ID for fireworks
+      let holdStartTime = 0;
+      let triggeredNotches = new Set();
+      let audioCtx = null;
+
+      // DOM Elements
+      const startBtn = document.getElementById('start-btn');
+      const restartBtn = document.getElementById('restart-btn');
+      const progressFill = document.getElementById('progress-fill');
+      const progressThumb = document.getElementById('progress-thumb');
+      const statusText = document.getElementById('status-text');
+      const champModal = document.getElementById('champ-modal');
+
+      const leftTreeGroup = document.getElementById('left-tree-group');
+      const rightTreeGroup = document.getElementById('right-tree-group');
+      const extraLeaves = Array.from(document.querySelectorAll('.leaf-c'));
+
+      const heartSmile = document.getElementById('heart-smile');
+      const eyesCalm = document.getElementById('eyes-calm');
+      const eyesHappy = document.getElementById('eyes-happy');
+      const cheekLeft = document.getElementById('cheek-left');
+      const cheekRight = document.getElementById('cheek-right');
+
+      const fwCanvas = document.getElementById('fireworks-canvas');
+      const fwCtx = fwCanvas.getContext('2d');
+      let fireworks = [];
+      let particles = [];
+      let fwActive = false;
+
+      // ============================================================
+      // WEB AUDIO API (WARM LOW-PASS FILTER TO REMOVE HIGH SIBILANCE)
+      // ============================================================
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      /**
+       * Creates a gentle low-pass filtered master gain node so NO sound
+       * has harsh high-frequency sibilance / semblance.
+       */
+      function createWarmOutput(ctx, targetGain = 0.14) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1150, ctx.currentTime); // Smooth warmth cutoff
+        filter.Q.setValueAtTime(0.7, ctx.currentTime);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(targetGain, ctx.currentTime);
+
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        return filter;
+      }
+
+      /** Faint, pleasant "collect a coin" chime (softened with low-pass warmth) */
+      function playCoinSound() {
+        try {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const out = createWarmOutput(ctx, 0.10); // Faint & comfortable
+
+          const notes = [587.33, 880.00]; // D5 -> A5 (warm, not piercing)
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const env = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.085);
+
+            env.gain.setValueAtTime(0.0001, now + idx * 0.085);
+            env.gain.linearRampToValueAtTime(0.9, now + idx * 0.085 + 0.018);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.085 + 0.28);
+
+            osc.connect(env);
+            env.connect(out);
+            osc.start(now + idx * 0.085);
+            osc.stop(now + idx * 0.085 + 0.30);
+          });
+        } catch (e) {
+          // Gracefully ignore audio errors on restricted devices
+        }
+      }
+
+      /** Cute, warm 3-second celebratory jingle */
+      function playCelebrationJingle() {
+        try {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const out = createWarmOutput(ctx, 0.16);
+
+          const melody = [
+            { f: 392.00, t: 0.00, d: 0.22 }, // G4
+            { f: 493.88, t: 0.22, d: 0.22 }, // B4
+            { f: 587.33, t: 0.44, d: 0.22 }, // D5
+            { f: 783.99, t: 0.68, d: 0.42 }, // G5
+            { f: 659.25, t: 1.15, d: 0.24 }, // E5
+            { f: 783.99, t: 1.42, d: 0.24 }, // G5
+            { f: 880.00, t: 1.70, d: 0.30 }, // A5
+            { f: 783.99, t: 2.04, d: 0.88 }, // G5 warm hold
+          ];
+
+          melody.forEach((n) => {
+            const osc = ctx.createOscillator();
+            const env = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(n.f, now + n.t);
+
+            env.gain.setValueAtTime(0.0001, now + n.t);
+            env.gain.linearRampToValueAtTime(0.75, now + n.t + 0.03);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+
+            osc.connect(env);
+            env.connect(out);
+            osc.start(now + n.t);
+            osc.stop(now + n.t + n.d + 0.05);
+          });
+        } catch (e) {
+          // Gracefully ignore audio errors
+        }
+      }
+
+      // ============================================================
+      // VISUAL UPDATES (PROGRESS BAR, TREES, HEART)
+      // ============================================================
+      function updateVisuals(progress) {
+        const p = Math.max(0, Math.min(1, progress));
+        const pct = p * 100;
+
+        // 1. Highlighter blue bar & thumb
+        progressFill.style.width = `${pct}%`;
+        progressThumb.style.left = `${pct}%`;
+
+        // 2. Oak tree lungs expand smoothly and gain more leaves
+        const treeScale = 0.84 + p * 0.30; // 0.84 -> 1.14
+        leftTreeGroup.style.transform = `scale(${treeScale.toFixed(4)})`;
+        rightTreeGroup.style.transform = `scale(${treeScale.toFixed(4)})`;
+
+        extraLeaves.forEach((leaf) => {
+          const thresh = parseFloat(leaf.getAttribute('data-thresh'));
+          const localAlpha = Math.max(0, Math.min(1, (p - thresh) / 0.12));
+          leaf.style.opacity = localAlpha.toFixed(3);
+          leaf.style.transformOrigin = `${leaf.getAttribute('cx')}px ${leaf.getAttribute('cy')}px`;
+          leaf.style.transform = `scale(${(0.3 + localAlpha * 0.7).toFixed(3)})`;
+        });
+
+        // 3. Friendly Heart gets happier and happier
+        const smileWidth = 12 + p * 18;      // half-width: 12 -> 30
+        const smileDrop = 8 + p * 20;        // smile curve depth: 8 -> 28
+        const lx = (200 - smileWidth).toFixed(2);
+        const rx = (200 + smileWidth).toFixed(2);
+        const cy = (212 + smileDrop).toFixed(2);
+        heartSmile.setAttribute('d', `M${lx} 212 Q200 ${cy} ${rx} 212`);
+
+        // Rosy cheeks intensify
+        const cheekOp = 0.18 + p * 0.72;
+        cheekLeft.setAttribute('opacity', cheekOp.toFixed(3));
+        cheekRight.setAttribute('opacity', cheekOp.toFixed(3));
+
+        // Transition calm eyes to happy smiling arc eyes past 45%
+        const happyBlend = Math.max(0, Math.min(1, (p - 0.35) / 0.35));
+        eyesCalm.setAttribute('opacity', (1 - happyBlend).toFixed(3));
+        eyesHappy.setAttribute('opacity', happyBlend.toFixed(3));
+
+        // 4. Notches & Coin chimes
+        NOTCH_POSITIONS.forEach((pos, idx) => {
+          if (p >= pos - 0.002) {
+            const dot = document.getElementById(`notch-${idx}`);
+            const item = document.getElementById(`scale-item-${idx}`);
+            if (dot) dot.classList.add('reached');
+            if (item) item.classList.add('active');
+
+            if (!triggeredNotches.has(idx) && appState === 'holding') {
+              triggeredNotches.add(idx);
+              playCoinSound();
+            }
+          }
+        });
+      }
+
+      function showCue(text) {
+        statusText.textContent = text;
+        statusText.classList.remove('hidden', 'cue-animate');
+        // Force reflow to restart animation
+        void statusText.offsetWidth;
+        statusText.classList.add('cue-animate');
+      }
+
+      function hideCue() {
+        statusText.classList.add('hidden');
+        statusText.classList.remove('cue-animate');
+      }
+
+      // ============================================================
+      // FIREWORKS ANIMATION
+      // ============================================================
+      function resizeCanvas() {
+        fwCanvas.width = window.innerWidth;
+        fwCanvas.height = window.innerHeight;
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function launchFirework() {
+        const colors = ['#00e5ff', '#fde047', '#f472b6', '#4ade80', '#a78bfa', '#fb923c', '#ffffff'];
+        const x = Math.random() * fwCanvas.width * 0.8 + fwCanvas.width * 0.1;
+        const targetY = Math.random() * fwCanvas.height * 0.42 + fwCanvas.height * 0.1;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        fireworks.push({ x, y: fwCanvas.height, targetY, color, speed: 7 + Math.random() * 4 });
+      }
+
+      function explode(x, y, color) {
+        const count = 36;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const speed = 2 + Math.random() * 4.5;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color,
+            size: 2.5 + Math.random() * 2.5,
+          });
+        }
+      }
+
+      function fwLoop() {
+        if (!fwActive && fireworks.length === 0 && particles.length === 0) {
+          fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+          fwRafId = null;
+          return;
+        }
+
+        fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const fw = fireworks[i];
+          fw.y -= fw.speed;
+          fwCtx.beginPath();
+          fwCtx.arc(fw.x, fw.y, 3.5, 0, Math.PI * 2);
+          fwCtx.fillStyle = fw.color;
+          fwCtx.fill();
+          if (fw.y <= fw.targetY) {
+            explode(fw.x, fw.y, fw.color);
+            fireworks.splice(i, 1);
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += 0.08;
+          pt.alpha -= 0.018;
+          if (pt.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          fwCtx.globalAlpha = pt.alpha;
+          fwCtx.beginPath();
+          fwCtx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          fwCtx.fillStyle = pt.color;
+          fwCtx.fill();
+        }
+        fwCtx.globalAlpha = 1;
+
+        fwRafId = requestAnimationFrame(fwLoop);
+      }
+
+      function startFireworks() {
+        fwActive = true;
+        fireworks = [];
+        particles = [];
+        launchFirework();
+        launchFirework();
+
+        const fwInterval = setInterval(() => {
+          if (!fwActive) {
+            clearInterval(fwInterval);
+            return;
+          }
+          launchFirework();
+        }, 420);
+        timers.push(fwInterval);
+
+        if (!fwRafId) fwLoop();
+      }
+
+      function stopFireworks() {
+        fwActive = false;
+        fireworks = [];
+        particles = [];
+        if (fwRafId) {
+          cancelAnimationFrame(fwRafId);
+          fwRafId = null;
+        }
+        fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+      }
+
+      // ============================================================
+      // FLOW CONTROL: START -> 5s COUNTDOWN -> CUES -> 55.55s HOLD -> CELEBRATION
+      // ============================================================
+      function clearAllTimers() {
+        timers.forEach((id) => {
+          clearTimeout(id);
+          clearInterval(id);
+        });
+        timers = [];
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function resetApp() {
+        clearAllTimers();
+        stopFireworks();
+        appState = 'idle';
+        triggeredNotches.clear();
+
+        // Reset notches & scale items
+        for (let i = 0; i < 5; i++) {
+          const dot = document.getElementById(`notch-${i}`);
+          const item = document.getElementById(`scale-item-${i}`);
+          if (dot) dot.classList.remove('reached');
+          if (item) item.classList.remove('active');
+        }
+
+        updateVisuals(0);
+        hideCue();
+        champModal.classList.add('hidden');
+        startBtn.classList.remove('opacity-0', 'pointer-events-none');
+      }
+
+      function holdTick(timestamp) {
+        if (appState !== 'holding') return;
+        const elapsed = timestamp - holdStartTime;
+        const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
+
+        updateVisuals(progress);
+
+        if (progress < 1) {
+          rafId = requestAnimationFrame(holdTick);
+        } else {
+          // Reached Pro Athlete (55.55s)!
+          beginCelebration();
+        }
+      }
+
+      function beginHold() {
+        appState = 'holding';
+        hideCue();
+        holdStartTime = performance.now();
+        rafId = requestAnimationFrame(holdTick);
+      }
+
+      function beginCelebration() {
+        appState = 'celebrating';
+        startFireworks();
+        playCelebrationJingle();
+
+        // After ~3.5s celebration animation concludes, show "Good Job Champ"
+        const modalTimer = setTimeout(() => {
+          fwActive = false;
+          champModal.classList.remove('hidden');
+
+          // Automatically restart app after a brief pause (~2.5s)
+          const autoResetTimer = setTimeout(() => {
+            resetApp();
+          }, 2500);
+          timers.push(autoResetTimer);
+        }, 3500);
+        timers.push(modalTimer);
+      }
+
+      function startSequence() {
+        if (appState !== 'idle') return;
+        ensureAudio(); // Unlock audio on user gesture
+        appState = 'countdown';
+        startBtn.classList.add('opacity-0', 'pointer-events-none');
+
+        let count = 5;
+        showCue(`Beginning in ${count}`);
+
+        const countdownInterval = setInterval(() => {
+          count -= 1;
+          if (count >= 0) {
+            showCue(`Beginning in ${count}`);
+          }
+          if (count === 0) {
+            clearInterval(countdownInterval);
+            appState = 'cue';
+
+            // Briefly show "Take A Big Breath" (~1.5s)
+            const t1 = setTimeout(() => {
+              showCue('Take A Big Breath');
+              // Then "Hold" (~1s)
+              const t2 = setTimeout(() => {
+                showCue('Hold');
+                const t3 = setTimeout(() => {
+                  beginHold();
+                }, 1000);
+                timers.push(t3);
+              }, 1500);
+              timers.push(t2);
+            }, 600);
+            timers.push(t1);
+          }
+        }, 1000);
+        timers.push(countdownInterval);
+      }
+
+      // Event Listeners
+      startBtn.addEventListener('click', startSequence);
+      restartBtn.addEventListener('click', resetApp);
+
+      // Initialize visual state cleanly
+      resetApp();
+    })();
+  </script>
+</body>
+</html>
